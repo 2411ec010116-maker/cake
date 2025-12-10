@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CakeUPI - Cakes with Instant UPI + WhatsApp Order</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; line-height: 1.6; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+        
+        /* Header */
+        header { background: rgba(255,255,255,0.95); backdrop-filter: blur(10px); padding: 1rem 0; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 20px rgba(0,0,0,0.1); }
+        .header-content { display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-size: 2rem; font-weight: bold; background: linear-gradient(45deg, #ff6b6b, #ffd93d); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .cart-btn { background: linear-gradient(45deg, #ff6b6b, #ff8e8e); color: white; border: none; padding: 12px 24px; border-radius: 50px; font-weight: bold; cursor: pointer; box-shadow: 0 4px 15px rgba(255,107,107,0.4); }
+        
+        /* Hero */
+        .hero { text-align: center; padding: 4rem 0; color: white; }
+        .hero h1 { font-size: 3.5rem; margin-bottom: 1rem; text-shadow: 0 2px 10px rgba(0,0,0,0.3); }
+        .hero p { font-size: 1.3rem; margin-bottom: 2rem; }
+        .upi-badge { background: #00C851; color: white; padding: 10px 20px; border-radius: 25px; font-weight: bold; display: inline-block; margin-bottom: 2rem; box-shadow: 0 4px 15px rgba(0,200,81,0.4); }
+        
+        /* Products */
+        .products { padding: 4rem 0; }
+        .section-title { text-align: center; font-size: 2.5rem; margin-bottom: 3rem; color: white; }
+        .products-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; }
+        .product-card { background: rgba(255,255,255,0.95); border-radius: 20px; overflow: hidden; box-shadow: 0 20px 40px rgba(0,0,0,0.1); transition: all 0.3s ease; backdrop-filter: blur(10px); }
+        .product-card:hover { transform: translateY(-10px); box-shadow: 0 30px 60px rgba(0,0,0,0.2); }
+        .product-img { height: 220px; background: linear-gradient(45deg, #ff6b6b, #ffd93d); display: flex; align-items: center; justify-content: center; font-size: 4rem; }
+        .product-info { padding: 1.5rem; text-align: center; }
+        .product-name { font-size: 1.4rem; font-weight: bold; margin-bottom: 0.5rem; color: #333; }
+        .product-price { font-size: 2rem; font-weight: bold; color: #ff6b6b; margin-bottom: 1rem; }
+        .buy-now-btn { background: linear-gradient(45deg, #00C851, #00b140); color: white; border: none; padding: 12px 30px; border-radius: 25px; font-size: 1.1rem; font-weight: bold; cursor: pointer; width: 100%; box-shadow: 0 4px 15px rgba(0,200,81,0.4); transition: all 0.3s; }
+        .buy-now-btn:hover { transform: scale(1.05); box-shadow: 0 6px 20px rgba(0,200,81,0.5); }
+        
+        /* Cart Modal */
+        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); backdrop-filter: blur(5px); }
+        .modal-content { background: white; margin: 5% auto; padding: 2rem; border-radius: 20px; width: 90%; max-width: 700px; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
+        .close { color: #aaa; float: right; font-size: 28px; font-weight: bold; cursor: pointer; }
+        .close:hover { color: #000; }
+        
+        .cart-item { display: flex; align-items: center; justify-content: space-between; padding: 1.5rem 0; border-bottom: 1px solid #eee; }
+        .cart-item:last-child { border-bottom: none; }
+        .item-info { flex: 1; }
+        .item-name { font-weight: bold; margin-bottom: 0.3rem; }
+        .item-desc { color: #666; font-size: 0.9rem; }
+        .quantity-controls { display: flex; align-items: center; gap: 10px; background: #f8f9fa; padding: 8px 12px; border-radius: 25px; }
+        .qty-btn { background: #ff6b6b; color: white; border: none; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-weight: bold; }
+        .qty-btn:hover { background: #e55a5a; }
+        .qty-display { min-width: 40px; text-align: center; font-weight: bold; }
+        .item-total { font-size: 1.3rem; font-weight: bold; color: #ff6b6b; margin-left: 20px; }
+        .remove-btn { background: #dc3545; color: white; border: none; padding: 8px 16px; border-radius: 20px; cursor: pointer; font-size: 0.9rem; }
+        .remove-btn:hover { background: #c82333; }
+        
+        /* ADDRESS FORM */
+        .address-form { background: #f8f9fa; padding: 2rem; border-radius: 15px; margin-top: 2rem; }
+        .form-group { margin-bottom: 1.5rem; }
+        .form-group label { display: block; margin-bottom: 0.5rem; font-weight: bold; color: #333; }
+        .form-group input, .form-group textarea { width: 100%; padding: 12px; border: 2px solid #e9ecef; border-radius: 10px; font-size: 1rem; transition: border-color 0.3s; }
+        .form-group input:focus, .form-group textarea:focus { outline: none; border-color: #ff6b6b; }
+        
+        .cart-total { background: linear-gradient(135deg, #ff6b6b, #ffd93d); color: white; padding: 1.5rem; border-radius: 15px; margin-top: 2rem; text-align: center; }
+        .total-amount { font-size: 2.2rem; font-weight: bold; margin-bottom: 0.5rem; }
+        
+        /* UPI Payment */
+        .upi-section { background: white; padding: 2rem; border-radius: 20px; text-align: center; margin-top: 2rem; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        .upi-qr { width: 250px; height: 250px; margin: 1rem auto; border: 5px solid #00C851; border-radius: 15px; }
+        .upi-id { font-size: 1.5rem; font-weight: bold; color: #333; word-break: break-all; margin: 1rem 0; background: #f8f9fa; padding: 1rem; border-radius: 10px; }
+        .payment-status { padding: 1rem; border-radius: 10px; font-weight: bold; margin-top: 1rem; }
+        .status-success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .status-pending { background: #fff3cd; color: #856404; border: 1px solid #ffeaa7; }
+        
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2.5rem; }
+            .header-content { flex-direction: column; gap: 1rem; }
+            .products-grid { grid-template-columns: 1fr; }
+            .cart-item { flex-direction: column; gap: 1rem; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">🍰 CakeUPI</div>
+                <div>
+                    <span id="cart-items">0 items</span> | 
+                    <button class="cart-btn" onclick="openCart()">🛒 Cart (0)</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero -->
+    <section class="hero">
+        <div class="container">
+            <h1>Fresh Cakes Delivered Today</h1>
+            <p>Enter address → Pay UPI → Get cakes in 2 hours!</p>
+            <div class="upi-badge">✅ UPI + WhatsApp Order Confirmation</div>
+        </div>
+    </section>
+
+    <!-- Products -->
+    <section class="products">
+        <div class="container">
+            <h2 class="section-title">Fresh Cakes Available</h2>
+            <div class="products-grid" id="products-grid"></div>
+        </div>
+    </section>
+
+    <!-- Cart Modal -->
+    <div id="cart-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeCart()">&times;</span>
+            <h2>🛒 Your Shopping Cart</h2>
+            
+            <div id="cart-items-list"></div>
+            <div id="empty-cart" style="text-align: center; padding: 3rem; display: none;">
+                <h3>Your cart is empty 😊</h3>
+                <button class="buy-now-btn" onclick="closeCart()" style="width: auto; padding: 12px 24px;">Continue Shopping</button>
+            </div>
+
+            <div id="cart-total-section" style="display: none;">
+                <div class="cart-total">
+                    <div>Total: <span class="total-amount" id="total-amount">₹0</span></div>
+                    <small>Taxes & Delivery Included</small>
+                </div>
+                
+                <!-- ADDRESS & EMAIL FORM -->
+                <div class="address-form">
+                    <h3>📍 Delivery Details</h3>
+                    <div class="form-group">
+                        <label>Full Name *</label>
+                        <input type="text" id="customer-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Email *</label>
+                        <input type="email" id="customer-email" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Phone Number *</label>
+                        <input type="tel" id="customer-phone" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Complete Address *</label>
+                        <textarea rows="3" id="customer-address" required placeholder="House no, street, landmark, city, pincode"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Special Instructions</label>
+                        <textarea rows="2" id="special-instructions" placeholder="e.g. Near red temple, 2nd floor"></textarea>
+                    </div>
+                </div>
+
+                <div id="upi-payment-section" class="upi-section">
+                    <h3>💰 Pay Instantly via UPI</h3>
+                    <canvas id="upi-qr" class="upi-qr"></canvas>
+                    <div class="upi-id" id="upi-id">yourupi@paytm</div>
+                    <div id="payment-status" class="payment-status status-pending">⏳ Waiting for payment...</div>
+                    <p>Scan QR or send <strong>₹<span id="total-amount-display">0</span></strong> to UPI ID above</p>
+                    <button class="buy-now-btn" onclick="markPaid()" style="width: auto; padding: 15px 40px; font-size: 1.2rem; margin-top: 1rem;">
+                        ✅ I've Paid - Send Order to Owner
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+    <script>
+        // ⚠️ CHANGE THESE 2 LINES TO YOUR DETAILS
+        const YOUR_UPI_ID = 'yourbusiness@paytm';  // Your UPI ID
+        const OWNER_PHONE = '919876543210';         // Your WhatsApp number (with country code)
+
+        const products = [
+            { id: 1, name: 'Chocolate Truffle Cake', price: 599, img: '🍫', desc: 'Rich chocolate layers, serves 6' },
+            { id: 2, name: 'Vanilla Buttercream', price: 549, img: '🍦', desc: 'Classic vanilla, serves 6' },
+            { id: 3, name: 'Red Velvet Cake', price: 699, img: '❤️', desc: 'Cream cheese frosting, serves 8' },
+            { id: 4, name: 'Black Forest', price: 649, img: '🍒', desc: 'Cherry & chocolate, serves 6' },
+            { id: 5, name: 'Pineapple Cake', price: 579, img: '🍍', desc: 'Fresh fruit cake, serves 6' },
+            { id: 6, name: 'Cupcakes (6 pcs)', price: 399, img: '🧁', desc: 'Assorted flavors' }
+        ];
+
+        let cart = JSON.parse(localStorage.getItem('cart')) || [];
+
+        function renderProducts() {
+            const grid = document.getElementById('products-grid');
+            grid.innerHTML = products.map(product => `
+                <div class="product-card">
+                    <div class="product-img">${product.img}</div>
+                    <div class="product-info">
+                        <h3>${product.name}</h3>
+                        <p>${product.desc}</p>
+                        <div class="product-price">₹${product.price.toLocaleString()}</div>
+                        <button class="buy-now-btn" onclick="addToCart(${product.id})">Add to Cart</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            const existing = cart.find(item => item.id === productId);
+            if (existing) existing.quantity += 1;
+            else cart.push({ ...product, quantity: 1 });
+            localStorage.setItem('cart', JSON.stringify(cart));
+            updateCartDisplay();
+            alert('✅ ' + product.name + ' added!');
+        }
+
+        function updateQuantity(productId, change) {
+            const item = cart.find(item => item.id === productId);
+            if (item) {
+                item.quantity = Math.max(1, item.quantity + change);
+                if (item.quantity === 0) removeFromCart(productId);
+                else {
+                    localStorage.setItem('cart', JSON.stringify(cart));
+                    renderCartModal();
+                    generateQR();
+                }
+            }
+        }
+
+        function removeFromCart(productId) {
+            cart = cart.filter(item => item.id !== productId);
+            localStorage.setItem('cart', JSON.stringify(cart));
+            renderCartModal();
+            generateQR();
+            updateCartDisplay();
+        }
+
+        function updateCartDisplay() {
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            const totalPrice = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            document.querySelector('.cart-btn').textContent = `🛒 Cart (${totalItems})`;
+            document.getElementById('cart-items').textContent = `${totalItems} items | ₹${totalPrice.toLocaleString()}`;
+        }
+
+        function openCart() {
+            renderCartModal();
+            document.getElementById('cart-modal').style.display = 'block';
+        }
+
+        function closeCart() {
+            document.getElementById('cart-modal').style.display = 'none';
+        }
+
+        function renderCartModal() {
+            const cartList = document.getElementById('cart-items-list');
+            const emptyCart = document.getElementById('empty-cart');
+            const cartTotalSection = document.getElementById('cart-total-section');
+
+            if (cart.length === 0) {
+                cartList.style.display = 'none';
+                emptyCart.style.display = 'block';
+                cartTotalSection.style.display = 'none';
+                return;
+            }
+
+            cartList.style.display = 'block';
+            emptyCart.style.display = 'none';
+            cartTotalSection.style.display = 'block';
+
+            const totalPrice = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            
+            cartList.innerHTML = cart.map(item => `
+                <div class="cart-item">
+                    <div class="item-info">
+                        <div class="item-name">${item.name}</div>
+                        <div class="item-desc">${item.desc}</div>
+                        <div>₹${item.price.toLocaleString()} each</div>
+                    </div>
+                    <div class="quantity-controls">
+                        <button class="qty-btn" onclick="updateQuantity(${item.id}, -1)">−</button>
+                        <span class="qty-display">${item.quantity}</span>
+                        <button class="qty-btn" onclick="updateQuantity(${item.id}, 1)">+</button>
+                    </div>
+                    <div class="item-total">₹${(item.price * item.quantity).toLocaleString()}</div>
+                    <button class="remove-btn" onclick="removeFromCart(${item.id})">Remove</button>
+                </div>
+            `).join('');
+
+            document.getElementById('total-amount').textContent = totalPrice.toLocaleString();
+            document.getElementById('total-amount-display').textContent = totalPrice.toLocaleString();
+        }
+
+        function generateQR() {
+            const totalPrice = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            const upiData = `upi://pay?pa=${YOUR_UPI_ID}&pn=CakeUPI&am=${totalPrice}&cu=INR`;
+            QRCode.toCanvas(document.getElementById('upi-qr'), upiData, { width: 250 });
+            document.getElementById('upi-id').textContent = YOUR_UPI_ID;
+        }
+
+        function markPaid() {
+            // Validate form
+            const name = document.getElementById('customer-name').value;
+            const email = document.getElementById('customer-email').value;
+            const phone = document.getElementById('customer-phone').value;
+            const address = document.getElementById('customer-address').value;
+
+            if (!name || !email || !phone || !address) {
+                alert('⚠️ Please fill all required fields (name, email, phone, address)');
+                return;
+            }
+
+            const totalPrice = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            const orderId = 'CAKE' + Date.now().toString().slice(-6);
+            const instructions = document.getElementById('special-instructions').value || 'None';
+            
+            // 📱 SEND WHATSAPP TO OWNER
+            const cartItems = cart.map(item => `${item.name} x${item.quantity} (₹${item.price * item.quantity})`).join('\n');
+            const message = `🎂 *NEW CAKE ORDER #${orderId}*\n\n👤 *Customer:*\n${name}\n📧 ${email}\n📱 ${phone}\n📍 ${address}\n\n🛒 *Order Details:*\n${cartItems}\n\n💰 *Total: ₹${totalPrice.toLocaleString()}*\n📝 *Instructions:* ${instructions}\n\n⏰ *Time:* ${new Date().toLocaleString('en-IN')}`;
+            
+            const whatsappUrl = `https://wa.me/${OWNER_PHONE}?text=${encodeURIComponent(message)}`;
+            window.open(whatsappUrl, '_blank');
+
+            // Update UI
+            document.getElementById('payment-status').className = 'payment-status status-success';
+            document.getElementById('payment-status').innerHTML = `
+                ✅ *Order Confirmed!*<br>
+                <strong>#${orderId}</strong><br>
+                📱 WhatsApp sent to owner!<br>
+                🎂 Cakes baking now! 🚚
+            `;
+
+            setTimeout(() => {
+                cart = [];
+                localStorage.setItem('cart', JSON.stringify(cart));
+                updateCartDisplay();
+                closeCart();
+                alert(`🎉 Order #${orderId} confirmed! Owner notified via WhatsApp. Delivery in 2 hours!`);
+            }, 3000);
+        }
+
+        window.onclick = function(event) {
+            const modal = document.getElementById('cart-modal');
+            if (event.target == modal) closeCart();
+        }
+
+        // Initialize
+        renderProducts();
+        updateCartDisplay();
+    </script>
+</body>
+</html>
